@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Zero Waste Pin — Global</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --leaf:#2d7a4f;--leaf2:#1f5c3a;--sprout:#5cb85c;--lime:#9ddb6e;
+  --cream:#fafdf7;--sky:#e8f4e8;--sky2:#d4ecd4;--mint:#c8f0dc;
+  --teal:#4db89c;--sun:#f9c846;--peach:#fde8d0;--white:#ffffff;
+  --text:#1a3d2b;--text2:#3d6b52;--soft:#7aaa8a;--border:#dce6f5;
+  --gold:#f5c842;--red:#e63946;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.view{display:none;flex-direction:column;min-height:100vh;}
+.view.active{display:flex;}
+
+/* LOADING */
+#ls{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity 0.7s ease;overflow:hidden;}
+#ls.fade{opacity:0;pointer-events:none;}
+.lbg{position:absolute;inset:0;background:linear-gradient(160deg,#b8e8c8 0%,#e8f9d0 35%,#c8f0e0 60%,#d8eeff 100%);}
+.lbl{position:absolute;border-radius:50%;filter:blur(40px);opacity:0.6;animation:bF 8s ease-in-out infinite;}
+.lb1{width:280px;height:280px;background:#9ddb6e;top:-60px;left:-60px;}
+.lb2{width:200px;height:200px;background:#f9c846;top:30%;right:-40px;animation-delay:2s;}
+.lb3{width:240px;height:240px;background:#4db89c;bottom:-60px;left:20%;animation-delay:4s;}
+@keyframes bF{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(10px,-15px) scale(1.04);}66%{transform:translate(-8px,10px) scale(0.96);}}
+.lc{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;}
+.lf{width:96px;height:96px;background:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 8px 32px rgba(45,122,79,0.2),0 0 0 8px rgba(255,255,255,0.5);animation:fS 3s ease-in-out infinite;}
+@keyframes fS{0%,100%{transform:scale(1) rotate(0deg);}50%{transform:scale(1.08) rotate(10deg);}}
+.lt{font-family:'Fraunces',serif;font-size:32px;font-weight:900;color:var(--leaf2);text-align:center;line-height:1.1;letter-spacing:-1px;}
+.lt em{font-style:italic;color:var(--leaf);}
+.lm{font-size:14px;color:var(--text2);text-align:center;background:rgba(255,255,255,0.6);border-radius:100px;padding:10px 24px;backdrop-filter:blur(8px);}
+.ld{display:flex;gap:8px;}
+.ldd{width:10px;height:10px;border-radius:50%;animation:dB 1.2s ease-in-out infinite;}
+.ldd:nth-child(1){background:var(--leaf);animation-delay:0s;}
+.ldd:nth-child(2){background:var(--sun);animation-delay:0.2s;}
+.ldd:nth-child(3){background:var(--teal);animation-delay:0.4s;}
+@keyframes dB{0%,80%,100%{transform:translateY(0);opacity:0.5;}40%{transform:translateY(-8px);opacity:1;}}
+.lsk{position:absolute;bottom:40px;background:rgba(255,255,255,0.7);border:none;color:var(--text2);border-radius:100px;padding:11px 28px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;backdrop-filter:blur(8px);}
+
+/* HEADER */
+.app-header{background:linear-gradient(160deg,#b8ead0 0%,#d4f5e2 50%,#c8f0e0 100%);position:relative;overflow:hidden;flex-shrink:0;}
+.hb1{position:absolute;width:200px;height:200px;background:rgba(157,219,110,0.3);border-radius:50%;filter:blur(30px);top:-60px;right:-40px;}
+.hb2{position:absolute;width:160px;height:160px;background:rgba(249,200,70,0.2);border-radius:50%;filter:blur(24px);bottom:-40px;left:-20px;}
+.hdr-top{position:relative;z-index:1;padding:28px 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:44px;height:44px;background:var(--white);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(45,122,79,0.15);}
+.brand-name{font-family:'Fraunces',serif;font-size:19px;font-weight:900;color:var(--leaf2);letter-spacing:-0.5px;line-height:1;}
+.brand-name em{font-style:italic;color:var(--sprout);}
+.brand-sub{font-size:11px;color:var(--text2);font-weight:500;margin-top:2px;}
+.hdr-add-btn{background:var(--leaf);color:var(--white);border:none;border-radius:12px;padding:10px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 12px rgba(45,122,79,0.25);}
+.loc-bar{position:relative;z-index:1;margin:0 20px 20px;background:rgba(255,255,255,0.75);border:1.5px solid rgba(45,122,79,0.12);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(8px);}
+.loc-dot{width:12px;height:12px;border-radius:50%;background:#c8d8c8;flex-shrink:0;transition:background 0.3s;}
+.loc-dot.finding{background:var(--sun);animation:glow 1s ease-in-out infinite;}
+.loc-dot.found{background:var(--sprout);animation:glow 2s ease-in-out infinite;}
+.loc-dot.error{background:#f4a261;}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 currentColor;opacity:1;}50%{box-shadow:0 0 0 5px transparent;opacity:0.7;}}
+.loc-texts{flex:1;}
+.loc-label{font-size:10px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:1px;}
+.loc-val{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.loc-retry{background:var(--mint);border:none;color:var(--leaf);border-radius:100px;padding:7px 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:none;}
+
+/* COUNTRY FILTER */
+.country-row{padding:0 20px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+.country-row::-webkit-scrollbar{display:none;}
+.cflag{background:var(--white);border:1.5px solid var(--sky2);border-radius:100px;padding:7px 14px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:all 0.18s;color:var(--text2);font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:5px;}
+.cflag.active,.cflag:hover{background:var(--leaf);border-color:var(--leaf);color:var(--white);}
+
+/* NEAREST */
+.nearest-hero{margin:0 20px 20px;border-radius:28px;overflow:hidden;display:none;cursor:pointer;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 12px 40px rgba(45,122,79,0.2);}
+.nearest-hero.show{display:block;}
+@keyframes popIn{from{opacity:0;transform:scale(0.9) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.near-bg{background:linear-gradient(135deg,#2d7a4f 0%,#4db89c 50%,#9ddb6e 100%);padding:22px 20px 18px;position:relative;overflow:hidden;}
+.near-bg::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:rgba(255,255,255,0.08);border-radius:50%;}
+.near-eye{font-size:10px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.near-name{font-family:'Fraunces',serif;font-size:24px;font-weight:900;color:var(--white);line-height:1.1;letter-spacing:-0.5px;margin-bottom:12px;}
+.near-chips{display:flex;align-items:center;gap:10px;}
+.near-dist{background:var(--white);color:var(--leaf2);border-radius:100px;padding:5px 14px;font-size:12px;font-weight:700;}
+.near-city{font-size:12px;color:rgba(255,255,255,0.75);font-weight:500;}
+.near-bottom{background:var(--white);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;}
+.near-action{font-size:13px;color:var(--leaf2);font-weight:700;}
+.near-arrow{width:32px;height:32px;background:var(--lime);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;}
+
+/* SEARCH */
+.search-wrap{padding:16px 20px 10px;}
+.search-box{background:var(--white);border:2px solid var(--sky2);border-radius:18px;display:flex;align-items:center;gap:10px;padding:13px 16px;box-shadow:0 4px 16px rgba(45,122,79,0.07);transition:border-color 0.2s;}
+.search-box:focus-within{border-color:var(--sprout);}
+.search-box input{flex:1;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;background:transparent;color:var(--text);}
+.search-box input::placeholder{color:var(--soft);}
+
+/* CHIPS */
+.chips-row{padding:0 20px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+.chips-row::-webkit-scrollbar{display:none;}
+.chip{background:var(--white);border:1.5px solid var(--sky2);border-radius:100px;padding:8px 18px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:all 0.18s;color:var(--text2);font-family:'Plus Jakarta Sans',sans-serif;}
+.chip.active,.chip:hover{background:var(--leaf);border-color:var(--leaf);color:var(--white);transform:translateY(-1px);}
+
+/* MAP TEASER */
+.map-teaser{margin:0 20px 20px;background:linear-gradient(135deg,#c8f0dc 0%,#d8eeff 60%,#e2f5d0 100%);border:2px solid rgba(45,122,79,0.1);border-radius:24px;height:130px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;}
+.map-grid{position:absolute;inset:0;opacity:0.06;background-image:linear-gradient(rgba(45,122,79,1) 1px,transparent 1px),linear-gradient(90deg,rgba(45,122,79,1) 1px,transparent 1px);background-size:24px 24px;}
+.mdots{position:absolute;inset:0;}
+.mdot{position:absolute;border-radius:50%;animation:mP 2.5s ease-in-out infinite;}
+.mdot::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:inherit;opacity:0.25;animation:mR 2.5s ease-out infinite;}
+@keyframes mR{0%{transform:scale(1);opacity:0.4;}100%{transform:scale(2.5);opacity:0;}}
+@keyframes mP{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+.md1{width:12px;height:12px;background:var(--leaf);top:22%;left:10%;}
+.md2{width:10px;height:10px;background:var(--teal);top:55%;left:35%;animation-delay:0.5s;}
+.md3{width:12px;height:12px;background:var(--sprout);top:20%;left:55%;animation-delay:1s;}
+.md4{width:9px;height:9px;background:var(--sun);top:65%;left:65%;animation-delay:0.3s;}
+.md5{width:11px;height:11px;background:var(--leaf);top:30%;left:80%;animation-delay:0.8s;}
+.md6{width:10px;height:10px;background:var(--teal);top:70%;left:88%;animation-delay:1.3s;}
+.md-you{width:14px;height:14px;background:#4fc3f7;border:2px solid white;top:48%;left:44%;display:none;box-shadow:0 0 10px #4fc3f7;}
+.md-you.show{display:block;}
+.map-cta{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.map-btn{background:var(--leaf);color:var(--white);border:none;border-radius:100px;padding:11px 26px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.map-sub{font-size:11px;color:var(--text2);font-weight:500;}
+
+/* STATS */
+.stats-row{display:flex;margin:0 20px 20px;gap:10px;}
+.stat-pill{flex:1;background:var(--white);border:2px solid var(--sky2);border-radius:18px;padding:14px 10px;text-align:center;}
+.stat-num{font-family:'Fraunces',serif;font-size:24px;font-weight:900;color:var(--leaf);line-height:1;}
+.stat-lbl{font-size:10px;color:var(--soft);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;}
+
+/* SECTION */
+.sec-hdr{padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;}
+.sec-title{font-family:'Fraunces',serif;font-size:20px;font-weight:900;color:var(--text);letter-spacing:-0.4px;}
+.sec-link{font-size:12px;color:var(--leaf);font-weight:700;cursor:pointer;}
+
+/* STORE CARDS */
+.stores-list{padding:0 20px;display:flex;flex-direction:column;gap:14px;}
+.scard{background:var(--white);border:2px solid var(--sky2);border-radius:24px;overflow:hidden;cursor:pointer;animation:slideUp 0.4s ease both;box-shadow:0 4px 20px rgba(45,122,79,0.07);transition:transform 0.15s,box-shadow 0.15s,border-color 0.2s;}
+.scard.closest{border-color:var(--sprout);box-shadow:0 8px 28px rgba(92,184,92,0.2);}
+.scard:active{transform:scale(0.98);}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.scard-band{height:5px;width:100%;}
+.scard-body{padding:16px;}
+.scard-row1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.scard-name{font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:var(--text);line-height:1.2;letter-spacing:-0.3px;flex:1;}
+.sbadge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:0.3px;flex-shrink:0;margin-left:8px;}
+.sbadge.verified{background:var(--mint);color:var(--leaf2);}
+.sbadge.bulk{background:#e8f5d0;color:#3d7a2a;}
+.sbadge.organic{background:#fff8d0;color:#8a6a00;}
+.sbadge.refill{background:#c5e8f5;color:#1a6a8a;}
+.sbadge.nearest{background:var(--peach);color:#a05020;}
+.scard-country{font-size:11px;color:var(--soft);margin-bottom:3px;font-weight:600;}
+.scard-loc{font-size:12px;color:var(--soft);margin-bottom:8px;font-weight:500;}
+
+/* SPECIAL BANNER */
+.special-banner{
+  background:linear-gradient(135deg,#fff3c0,#fde89a);
+  border-radius:10px;padding:8px 12px;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  border:1.5px solid #f5c842;
+  transition:transform 0.15s;
+}
+.special-banner:hover{transform:scale(1.01);}
+.special-fire{font-size:16px;}
+.special-text{flex:1;}
+.special-title{font-size:12px;font-weight:700;color:#7a5000;}
+.special-desc{font-size:11px;color:#a06800;margin-top:1px;}
+.special-tap{font-size:10px;font-weight:700;color:var(--leaf);background:rgba(45,122,79,0.1);border-radius:100px;padding:3px 10px;white-space:nowrap;}
+
+.scard-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.stag{font-size:11px;background:var(--sky);color:var(--text2);padding:4px 11px;border-radius:100px;font-weight:500;}
+.scard-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1.5px solid var(--sky);}
+.scard-dist{font-size:12px;color:var(--soft);font-weight:500;}
+.scard-dist.real{color:var(--leaf);font-weight:700;}
+.scard-btn{background:var(--mint);color:var(--leaf2);border:none;border-radius:100px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* CTA */
+.cta-banner{margin:20px;background:linear-gradient(135deg,#2d7a4f 0%,#4db89c 100%);border-radius:28px;padding:26px 24px;position:relative;overflow:hidden;box-shadow:0 12px 36px rgba(45,122,79,0.25);}
+.cta-banner::before{content:'🌱';position:absolute;right:-10px;top:-10px;font-size:100px;opacity:0.1;transform:rotate(15deg);}
+.cta-tag{display:inline-block;background:rgba(255,255,255,0.2);color:rgba(255,255,255,0.9);border-radius:100px;padding:4px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.cta-title{font-family:'Fraunces',serif;font-size:21px;font-weight:900;color:var(--white);margin-bottom:8px;letter-spacing:-0.5px;line-height:1.2;}
+.cta-sub{font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:18px;line-height:1.6;}
+.cta-btn{background:var(--white);color:var(--leaf2);border:none;border-radius:14px;padding:14px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;position:relative;z-index:1;}
+
+/* MAP VIEW */
+.map-header{background:linear-gradient(135deg,#b8ead0 0%,#c8f0e0 100%);padding:20px 20px 16px;display:flex;align-items:center;gap:14px;flex-shrink:0;border-bottom:2px solid rgba(45,122,79,0.1);}
+.map-back{background:rgba(255,255,255,0.8);border:none;color:var(--leaf2);border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.map-hdr-title{font-family:'Fraunces',serif;font-size:18px;font-weight:900;color:var(--leaf2);}
+.you-badge{margin-left:auto;background:rgba(255,255,255,0.8);border-radius:100px;padding:6px 14px;display:none;align-items:center;gap:7px;font-size:12px;color:var(--leaf2);font-weight:600;}
+.you-badge-dot{width:8px;height:8px;background:var(--sprout);border-radius:50%;animation:gP 1.5s ease-in-out infinite;}
+@keyframes gP{0%,100%{box-shadow:0 0 0 0 rgba(92,184,92,0.6);}50%{box-shadow:0 0 0 6px rgba(92,184,92,0);}}
+#leafletMap{flex:1;min-height:0;}
+.map-foot{background:var(--cream);border-top:2px solid var(--sky2);padding:12px 20px;font-size:12px;color:var(--text2);text-align:center;font-weight:500;flex-shrink:0;}
+
+/* LEAFLET */
+.s-pin{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.18);border:3px solid white;}
+.s-pin span{transform:rotate(45deg);font-size:17px;display:block;}
+.u-wrap{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;}
+.u-ring{position:absolute;border-radius:50%;background:rgba(79,195,247,0.2);animation:uR 2s ease-out infinite;}
+.u-r1{inset:0;}.u-r2{inset:8px;animation-delay:0.5s;}
+.u-core{width:20px;height:20px;background:#4fc3f7;border:3px solid white;border-radius:50%;box-shadow:0 3px 14px rgba(79,195,247,0.5);z-index:1;}
+@keyframes uR{0%{transform:scale(0.7);opacity:0.8;}100%{transform:scale(1.6);opacity:0;}}
+.leaflet-popup-content-wrapper{background:var(--white)!important;border:2px solid var(--sky2)!important;border-radius:20px!important;box-shadow:0 12px 40px rgba(45,122,79,0.15)!important;font-family:'Plus Jakarta Sans',sans-serif!important;padding:0!important;overflow:hidden;}
+.leaflet-popup-tip-container{display:none!important;}
+.leaflet-popup-content{margin:0!important;}
+.pop{padding:16px;}
+.pop-name{font-family:'Fraunces',serif;font-size:15px;font-weight:900;color:var(--text);margin-bottom:3px;}
+.pop-loc{font-size:11px;color:var(--soft);margin-bottom:6px;}
+.pop-dist{display:inline-block;background:var(--mint);color:var(--leaf2);border-radius:100px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;}
+.pop-special{background:linear-gradient(135deg,#fff3c0,#fde89a);border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:11px;font-weight:600;color:#7a5000;border:1px solid #f5c842;}
+.pop-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
+.pop-tag{font-size:10px;background:var(--sky);color:var(--text2);padding:2px 7px;border-radius:100px;}
+.pop-btn{background:var(--leaf);color:var(--white);border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;}
+.you-pop{padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.you-pop-dot{width:14px;height:14px;background:#4fc3f7;border:2px solid white;border-radius:50%;flex-shrink:0;}
+.you-pop-title{font-size:13px;font-weight:700;color:var(--text);}
+.you-pop-sub{font-size:11px;color:var(--soft);}
+
+/* SPECIAL POPUP */
+.special-overlay{position:fixed;inset:0;background:rgba(45,122,79,0.3);z-index:400;display:none;align-items:flex-end;backdrop-filter:blur(6px);}
+.special-overlay.open{display:flex;}
+.special-sheet{background:var(--white);border-radius:28px 28px 0 0;padding:0 0 48px;width:100%;animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);max-height:85vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sp-header{background:linear-gradient(135deg,#fff3c0,#fde89a);padding:24px 24px 20px;position:relative;}
+.sp-handle{width:36px;height:4px;background:rgba(245,200,66,0.4);border-radius:2px;margin:0 auto 20px;}
+.sp-fire{font-size:40px;margin-bottom:8px;}
+.sp-store-name{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px;}
+.sp-title{font-family:'Fraunces',serif;font-size:26px;font-weight:900;color:#7a5000;letter-spacing:-0.5px;line-height:1.1;}
+.sp-body{padding:20px 24px;}
+.sp-desc{font-size:15px;color:var(--text);line-height:1.7;margin-bottom:16px;}
+.sp-meta{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.sp-chip{background:var(--sky);color:var(--text2);border-radius:100px;padding:6px 14px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.sp-chip.gold{background:linear-gradient(135deg,#fff3c0,#fde89a);color:#7a5000;}
+.sp-terms{font-size:12px;color:var(--soft);line-height:1.5;padding:12px 16px;background:var(--sky);border-radius:12px;margin-bottom:20px;}
+.sp-btn{background:var(--leaf);color:var(--white);border:none;border-radius:14px;padding:15px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;}
+.sp-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.6);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:2px solid var(--sky2);display:flex;padding:10px 0 22px;z-index:200;box-shadow:0 -4px 20px rgba(45,122,79,0.08);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px;}
+.nav-ico{font-size:22px;}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:0.7px;}
+.nav-item.active .nav-lbl{color:var(--leaf);}
+.spacer{height:120px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(45,122,79,0.25);z-index:300;display:none;align-items:flex-end;backdrop-filter:blur(6px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--cream);border-radius:32px 32px 0 0;border-top:2px solid var(--sky2);padding:28px 24px 48px;width:100%;animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);max-height:88vh;overflow-y:auto;}
+.m-handle{width:36px;height:4px;background:var(--sky2);border-radius:2px;margin:0 auto 24px;}
+.m-title{font-family:'Fraunces',serif;font-size:22px;font-weight:900;color:var(--text);margin-bottom:4px;}
+.m-sub{font-size:13px;color:var(--soft);margin-bottom:22px;line-height:1.5;}
+.fgrp{margin-bottom:14px;}
+.fgrp label{display:block;font-size:11px;font-weight:700;color:var(--leaf2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.fgrp input,.fgrp select,.fgrp textarea{width:100%;background:var(--white);border:2px solid var(--sky2);border-radius:14px;padding:13px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;}
+.fgrp input:focus,.fgrp select:focus,.fgrp textarea:focus{border-color:var(--sprout);}
+.fgrp textarea{resize:none;height:88px;}
+.m-btn{background:linear-gradient(135deg,var(--leaf),var(--teal));color:var(--white);border:none;border-radius:16px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;margin-top:10px;}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--leaf);color:var(--white);padding:12px 24px;border-radius:100px;font-size:13px;font-weight:600;z-index:500;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.vote-item{background:rgba(45,122,79,0.07);border:1.5px solid rgba(45,122,79,0.12);border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.18s;}
+.vote-item:hover,.vote-item.voted{background:rgba(92,184,92,0.12);border-color:var(--sprout);}
+.vote-item.voted .vote-count{background:var(--sprout);color:var(--white);}
+.vote-ico{font-size:22px;flex-shrink:0;}
+.vote-txt{flex:1;}
+.vote-title{font-size:13px;font-weight:700;color:var(--text);}
+.vote-sub{font-size:11px;color:var(--soft);margin-top:2px;}
+.vote-count{background:var(--sky2);color:var(--leaf);border-radius:100px;padding:4px 12px;font-size:12px;font-weight:700;flex-shrink:0;min-width:36px;text-align:center;transition:all 0.2s;}
+</style>
+
+  <!-- ═══════════════════════════════════
+       GOOGLE ANALYTICS 4
+       SETUP INSTRUCTIONS:
+       1. Go to analytics.google.com
+       2. Click "Start measuring"
+       3. Create account: "Zero Waste Pin"
+       4. Create property: "Zero Waste Pin App"
+       5. Choose Web platform
+       6. Enter your Netlify URL
+       7. Copy your Measurement ID (G-XXXXXXXXXX)
+       8. Replace G-XXXXXXXXXX below with yours
+  ═══════════════════════════════════ -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX', {
+      page_title: 'Zero Waste Pin — Global',
+      page_location: window.location.href
+    });
+
+    // ── ANALYTICS HELPER ──
+    function track(eventName, params) {
+      if (typeof gtag !== 'undefined') {
+        gtag('event', eventName, params);
+      }
+      // Also log to console so you can test
+      console.log('📊 Tracked:', eventName, params);
+    }
+
+    // ── AUTO TRACK on load ──
+    window.addEventListener('load', function() {
+      track('app_open', { app_name: 'Zero Waste Pin' });
+    });
+  </script>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="ls">
+  <div class="lbg"></div>
+  <div class="lbl lb1"></div><div class="lbl lb2"></div><div class="lbl lb3"></div>
+  <div class="lc">
+    <div class="lf">🌿</div>
+    <div class="lt">Zero Waste<br><em>Pin</em></div>
+    <div class="lm" id="lMsg">Finding stores near you…</div>
+    <div class="ld"><div class="ldd"></div><div class="ldd"></div><div class="ldd"></div></div>
+  </div>
+  <button class="lsk" style="font-size:14px;padding:13px 32px;color:#333;background:rgba(255,255,255,0.9);" onclick="skipLoc()">Browse all stores instead</button>
+</div>
+
+<div class="toast" id="toast">🌱 Store submitted! We'll verify within 48hrs.</div>
+
+<!-- SPECIAL POPUP -->
+<div class="special-overlay" id="spOverlay" onclick="closeSpecial(event)">
+  <div class="special-sheet">
+    <div class="sp-header">
+      <div class="sp-handle"></div>
+      <div class="sp-fire">🔥</div>
+      <div class="sp-store-name" id="spStore"></div>
+      <div class="sp-title" id="spTitle"></div>
+      <button class="sp-close" onclick="closeSpecialBtn()">✕</button>
+    </div>
+    <div class="sp-body">
+      <div class="sp-desc" id="spDesc"></div>
+      <div class="sp-meta" id="spMeta"></div>
+      <div class="sp-terms" id="spTerms"></div>
+      <button class="sp-btn" onclick="closeSpecialBtn()">Got it — let's go! 🌿</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="view" id="homeView">
+  <div class="app-header">
+    <div class="hb1"></div><div class="hb2"></div>
+    <div class="hdr-top">
+      <div class="brand">
+        <div class="brand-icon">♻️</div>
+        <div>
+          <div class="brand-name">Zero Waste <em>Pin</em></div>
+          <div class="brand-sub">Worldwide 🌍</div>
+        </div>
+      </div>
+      <button class="hdr-add-btn" onclick="openModal()">+ Add Store</button>
+    </div>
+    <div class="loc-bar">
+      <div class="loc-dot" id="locDot"></div>
+      <div class="loc-texts">
+        <div class="loc-label">Your Location</div>
+        <div class="loc-val" id="locVal">Detecting…</div>
+      </div>
+      <button class="loc-retry" id="retryBtn" onclick="autoLocate()">Retry 📡</button>
+    </div>
+  </div>
+
+  <!-- NEAREST -->
+  <div class="nearest-hero" id="nearHero" onclick="showMap()">
+    <div class="near-bg">
+      <div class="near-eye">⭐ Closest store to you</div>
+      <div class="near-name" id="nName">—</div>
+      <div class="near-chips">
+        <div class="near-dist" id="nDist">—</div>
+        <div class="near-city" id="nCity">—</div>
+      </div>
+    </div>
+    <div class="near-bottom">
+      <div class="near-action">Open on Map</div>
+      <div class="near-arrow">→</div>
+    </div>
+  </div>
+
+  <!-- COUNTRY FILTER -->
+  <div class="country-row" id="countryRow"></div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span style="font-size:18px;color:var(--soft)">🔍</span>
+      <input type="text" placeholder="Search stores, city, country…" id="searchInput" oninput="doFilter()">
+    </div>
+  </div>
+
+  <!-- CHIPS -->
+  <div class="chips-row">
+    <div class="chip active" onclick="setChip('All',this)">All Stores</div>
+    <div class="chip" onclick="setChip('Bulk',this)">🌾 Bulk</div>
+    <div class="chip" onclick="setChip('Refill',this)">🫙 Refill</div>
+    <div class="chip" onclick="setChip('Organic',this)">🌿 Organic</div>
+    <div class="chip" onclick="setChip('Packaging-Free',this)">📦 Pkg-Free</div>
+    <div class="chip" onclick="setChip('Specials',this)">🔥 Has Specials</div>
+  </div>
+
+  <!-- MAP TEASER -->
+  <div class="map-teaser" onclick="showMap()">
+    <div class="map-grid"></div>
+    <div class="mdots">
+      <div class="mdot md1"></div><div class="mdot md2"></div><div class="mdot md3"></div>
+      <div class="mdot md4"></div><div class="mdot md5"></div><div class="mdot md6"></div>
+      <div class="mdot md-you" id="youDot"></div>
+    </div>
+    <div class="map-cta">
+      <button class="map-btn">🗺️ Open World Map</button>
+      <div class="map-sub" id="mapSub">Stores across 15+ countries</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-pill"><div class="stat-num" id="statStores">120+</div><div class="stat-lbl">Stores</div></div>
+    <div class="stat-pill"><div class="stat-num">15+</div><div class="stat-lbl">Countries</div></div>
+    <div class="stat-pill"><div class="stat-num">🔥</div><div class="stat-lbl">Specials Live</div></div>
+  </div>
+
+  <div class="sec-hdr">
+    <div class="sec-title" id="secTitle">All Stores</div>
+    <div class="sec-link" onclick="showMap()">Map view →</div>
+  </div>
+
+  <div class="stores-list" id="storesList"></div>
+
+  <div class="cta-banner">
+    <div class="cta-tag">For Store Owners</div>
+    <div class="cta-title">Get found by eco-conscious shoppers worldwide 🌿</div>
+    <div class="cta-sub">List your zero waste store free and post your specials to attract shoppers globally.</div>
+    <button class="cta-btn" onclick="openModal()">+ List My Store Free →</button>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- MAP VIEW -->
+<div class="view" id="mapView">
+  <div class="map-header">
+    <button class="map-back" onclick="showHome()">← Back</button>
+    <div class="map-hdr-title">🗺️ World Map</div>
+    <div class="you-badge" id="youBadge">
+      <div class="you-badge-dot"></div>
+      <span id="youBadgeTxt">You</span>
+    </div>
+  </div>
+  <div id="leafletMap"></div>
+  <div class="map-foot" id="mapFoot">Zero waste stores worldwide</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="navH" onclick="showHome()"><div class="nav-ico">🏡</div><div class="nav-lbl">Home</div></div>
+  <div class="nav-item" id="navM" onclick="showMap()"><div class="nav-ico">🗺️</div><div class="nav-lbl">Map</div></div>
+  <div class="nav-item" id="navW" onclick="showWish()"><div class="nav-ico">💡</div><div class="nav-lbl">Wishlist</div></div>
+  <div class="nav-item" onclick="openModal()"><div class="nav-ico">➕</div><div class="nav-lbl">Add</div></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="mOverlay" onclick="closeOuter(event)">
+  <div class="modal">
+    <div class="m-handle"></div>
+    <div class="m-title">List Your Store 🌿</div>
+    <div class="m-sub">100% free worldwide. Verified within 48 hours.</div>
+    <div class="fgrp"><label>Store Name</label><input type="text" placeholder="e.g. The Green Pantry"></div>
+    <div class="fgrp"><label>Country</label><input type="text" placeholder="e.g. South Africa"></div>
+    <div class="fgrp"><label>City / Town</label><input type="text" placeholder="e.g. Cape Town"></div>
+    <div class="fgrp"><label>Street Address</label><input type="text" placeholder="Full address"></div>
+    <div class="fgrp"><label>Store Type</label>
+      <select><option>Bulk Goods</option><option>Refill Station</option><option>Organic Produce</option><option>Packaging-Free</option><option>Secondhand / Upcycled</option><option>Zero Waste Lifestyle</option><option>Multiple Categories</option></select>
+    </div>
+    <div class="fgrp"><label>Current Special (optional)</label><input type="text" placeholder="e.g. 20% off all bulk grains this week"></div>
+    <div class="fgrp"><label>Instagram (optional)</label><input type="text" placeholder="@yourstorename"></div>
+    <div class="fgrp"><label>About Your Store</label><textarea placeholder="What makes your store special…"></textarea></div>
+    <div class="fgrp"><label>Your Email</label><input type="email" placeholder="your@email.com"></div>
+    <button class="m-btn" onclick="submitStore()">Submit My Store 🌱</button>
+  </div>
+</div>
+
+<script>
+const STORES = [
+  // 🇿🇦 SOUTH AFRICA
+  { name:"The Green Pantry",    country:"South Africa", flag:"🇿🇦", loc:"Cape Town, Gardens",          badge:"verified", bl:"Verified", type:"Bulk",    tags:["Bulk Goods","Organic","Packaging-Free"], color:"#5cb85c", lat:-33.9321, lng:18.4156,
+    special:{ title:"20% Off All Bulk Grains", desc:"Stock up and save! Get 20% off all bulk grains, legumes and nuts this week only. Bring your own containers and reduce waste while saving money.", discount:"20% OFF", expires:"Ends Sunday", terms:"Valid in-store only. Bring your own containers. Cannot be combined with other offers." }},
+  { name:"Nude Foods Market",   country:"South Africa", flag:"🇿🇦", loc:"Cape Town, Woodstock",         badge:"refill",   bl:"Refill",   type:"Refill",  tags:["Refill Station","Cleaning Products"],    color:"#4db89c", lat:-33.9274, lng:18.4445, special:null },
+  { name:"Earth Bazaar",        country:"South Africa", flag:"🇿🇦", loc:"Johannesburg, Braamfontein",   badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Bulk","Zero Waste","Local Produce"],     color:"#9ddb6e", lat:-26.1918, lng:28.0334,
+    special:{ title:"Buy 2 Get 1 Free — Cleaning Refills", desc:"Our most popular cleaning refill liquids are on special! Buy any 2 refill products and get a 3rd completely free. Eco-cleaning that saves the planet and your wallet.", discount:"B2G1 FREE", expires:"This weekend only", terms:"Applies to liquid cleaning refills only. Free item must be of equal or lesser value." }},
+  { name:"Faithful to Nature",  country:"South Africa", flag:"🇿🇦", loc:"Durban, Morningside",          badge:"organic",  bl:"Organic",  type:"Organic", tags:["Organic","Natural Beauty","Health Food"],color:"#f9c846", lat:-29.8317, lng:31.0241, special:null },
+  { name:"The Refillery SA",    country:"South Africa", flag:"🇿🇦", loc:"Pretoria, Brooklyn",            badge:"refill",   bl:"Refill",   type:"Refill",  tags:["Cleaning Refills","Personal Care"],      color:"#a78bda", lat:-25.7561, lng:28.2308,
+    special:{ title:"Free Starter Kit with First Refill", desc:"New to refilling? Get a free glass starter jar when you refill anything for the first time at The Refillery SA. The perfect way to start your zero waste journey!", discount:"FREE KIT", expires:"While stocks last", terms:"One starter kit per new customer. Must be your first refill purchase at this store." }},
+
+  // 🇰🇪 KENYA
+  { name:"Zuri Organics",       country:"Kenya",        flag:"🇰🇪", loc:"Nairobi, Westlands",           badge:"organic",  bl:"Organic",  type:"Organic", tags:["Organic","Local Farmers","Zero Waste"],  color:"#2d7a4f", lat:-1.2635,  lng:36.8025,
+    special:{ title:"Farm Fresh Box — 15% Off", desc:"Order our weekly farm fresh organic box and get 15% off your first order. Sourced directly from Kenyan farmers, zero packaging, delivered to your door.", discount:"15% OFF", expires:"New customers only", terms:"First order discount only. Delivery within Nairobi. Minimum order KES 800." }},
+  { name:"Green Basket Kenya",  country:"Kenya",        flag:"🇰🇪", loc:"Nairobi, Karen",               badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Bulk Goods","Packaging-Free","Local"],   color:"#4db89c", lat:-1.3192,  lng:36.7082, special:null },
+
+  // 🇳🇬 NIGERIA
+  { name:"EcoHub Lagos",        country:"Nigeria",      flag:"🇳🇬", loc:"Lagos, Victoria Island",       badge:"verified", bl:"Verified", type:"Bulk",    tags:["Zero Waste","Sustainable","Organic"],    color:"#5cb85c", lat:6.4281,   lng:3.4219,
+    special:{ title:"Weekend Flash Sale — 25% Off Everything", desc:"Every weekend at EcoHub Lagos we slash prices across our entire store! 25% off all zero waste products, packaging-free goods and organic beauty items.", discount:"25% OFF", expires:"Every weekend", terms:"Valid Saturday and Sunday only. In-store purchases only." }},
+
+  // 🇬🇧 UNITED KINGDOM
+  { name:"Bulk Market London",  country:"United Kingdom",flag:"🇬🇧", loc:"London, Hackney",             badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Bulk Goods","Packaging-Free","Organic"], color:"#2d7a4f", lat:51.5450,  lng:-0.0553,
+    special:{ title:"Loyalty Stamps — 10th Visit Free", desc:"Collect a stamp with every visit to Bulk Market. After 10 visits your entire shop is on us! Already a regular? Ask staff about your stamp card.", discount:"LOYALTY", expires:"Ongoing", terms:"One stamp per visit. Stamps not transferable. Free shop up to £30 in value." }},
+  { name:"Scoop Wholefoods",    country:"United Kingdom",flag:"🇬🇧", loc:"Brighton, North Laine",       badge:"organic",  bl:"Organic",  type:"Organic", tags:["Wholefoods","Bulk","Refill","Organic"],  color:"#9ddb6e", lat:50.8261,  lng:-0.1394, special:null },
+
+  // 🇳🇱 NETHERLANDS
+  { name:"Pieter Pot",          country:"Netherlands",  flag:"🇳🇱", loc:"Amsterdam, Jordaan",          badge:"refill",   bl:"Refill",   type:"Refill",  tags:["Packaging-Free","Grocery","Delivery"],   color:"#f9c846", lat:52.3702,  lng:4.8952,
+    special:{ title:"Free Delivery on Orders Over €35", desc:"Order your packaging-free groceries online and get free delivery anywhere in Amsterdam when you spend over €35. Fresh, local, zero waste.", discount:"FREE DELIVERY", expires:"Always", terms:"Minimum spend €35. Amsterdam delivery only. Next-day delivery available." }},
+
+  // 🇩🇪 GERMANY
+  { name:"Unverpackt Berlin",   country:"Germany",      flag:"🇩🇪", loc:"Berlin, Prenzlauer Berg",     badge:"verified", bl:"Verified", type:"Packaging-Free", tags:["Packaging-Free","Bulk","Organic"], color:"#4db89c", lat:52.5416,  lng:13.4199,
+    special:{ title:"Student Discount — 10% Every Day", desc:"Show your valid student ID and get 10% off your entire shop every single day at Unverpackt Berlin. Sustainable living shouldn't be expensive!", discount:"10% OFF", expires:"Always valid", terms:"Valid student ID required. Not applicable on sale items already discounted." }},
+
+  // 🇦🇺 AUSTRALIA
+  { name:"The Source Bulk Foods",country:"Australia",   flag:"🇦🇺", loc:"Sydney, Newtown",             badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Bulk","Packaging-Free","Wholefoods"],    color:"#5cb85c", lat:-33.8978, lng:151.1790,
+    special:{ title:"Referral Reward — R50 Credit Each", desc:"Refer a friend to The Source and you both get $10 store credit when they make their first purchase. Share the zero waste love!", discount:"$10 CREDIT", expires:"Ongoing", terms:"Both parties must have active accounts. Credit applied after referee's first purchase." }},
+
+  // 🇺🇸 UNITED STATES
+  { name:"Package Free Shop",   country:"United States",flag:"🇺🇸", loc:"New York, Brooklyn",          badge:"verified", bl:"Verified", type:"Packaging-Free", tags:["Zero Waste","Lifestyle","Beauty","Home"], color:"#a78bda", lat:40.7128, lng:-74.0060,
+    special:{ title:"Zero Waste Starter Bundle — 30% Off", desc:"New to zero waste? Get 30% off our curated starter bundle — everything you need to begin your plastic-free lifestyle in one beautiful package-free kit.", discount:"30% OFF", expires:"This month", terms:"One bundle per customer. Online and in-store. Cannot be combined with other discounts." }},
+  { name:"Imperfect Foods",     country:"United States",flag:"🇺🇸", loc:"San Francisco, CA",           badge:"organic",  bl:"Organic",  type:"Organic", tags:["Rescued Food","Organic","Delivery"],      color:"#f9c846", lat:37.7749,  lng:-122.4194, special:null },
+
+  // 🇫🇷 FRANCE
+  { name:"Day by Day",          country:"France",       flag:"🇫🇷", loc:"Paris, Marais",               badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Vrac","Bulk","Packaging-Free","Organic"],color:"#2d7a4f", lat:48.8566,  lng:2.3522,
+    special:{ title:"Nouveaux Clients — Premier Achat -10%", desc:"Welcome to Day by Day! New customers get 10% off their entire first shop. Discover the joy of zero waste shopping in the heart of Paris.", discount:"10% OFF", expires:"First visit only", terms:"New customers only. Show this offer in-store. One use per customer." }},
+
+  // 🇯🇵 JAPAN
+  { name:"Mottainai Market",    country:"Japan",        flag:"🇯🇵", loc:"Tokyo, Shimokitazawa",        badge:"verified", bl:"Verified", type:"Bulk",    tags:["Zero Waste","Bulk","Sustainable","Local"],color:"#4db89c", lat:35.6618,  lng:139.6681,
+    special:{ title:"Seasonal Produce Box — ¥500 Off", desc:"Our seasonal zero-waste produce box is now ¥500 cheaper every Tuesday! Fresh, local, ugly vegetables that taste amazing and fight food waste.", discount:"¥500 OFF", expires:"Every Tuesday", terms:"Tuesdays only, while stock lasts. In-store pickup or local delivery available." }},
+
+  // 🇧🇷 BRAZIL
+  { name:"A Vida é Bela",       country:"Brazil",       flag:"🇧🇷", loc:"São Paulo, Vila Madalena",    badge:"organic",  bl:"Organic",  type:"Organic", tags:["Organic","Natural","Zero Waste","Local"], color:"#9ddb6e", lat:-23.5605, lng:-46.6784,
+    special:{ title:"Desconto de 15% em Granéis", desc:"Get 15% off all bulk items at A Vida é Bela this week. Bring your own container and enjoy fresh organic bulk goods at their best price yet.", discount:"15% OFF", expires:"Esta semana", terms:"Valid with own container. Applies to bulk section only." }},
+
+  // 🇮🇳 INDIA
+  { name:"Bare Necessities",    country:"India",        flag:"🇮🇳", loc:"Bangalore, Indiranagar",      badge:"verified", bl:"Verified", type:"Packaging-Free", tags:["Zero Waste","Sustainable","Beauty","Home"], color:"#5cb85c", lat:12.9716, lng:77.5946,
+    special:{ title:"Plastic-Free July — 20% Off Sitewide", desc:"Celebrate Plastic-Free July with 20% off everything at Bare Necessities! Make the switch to sustainable living at our best price of the year.", discount:"20% OFF", expires:"July only", terms:"Valid online and in-store during July. Discount auto-applied at checkout online." }},
+
+  // 🇨🇦 CANADA
+  { name:"Nada Grocery",        country:"Canada",       flag:"🇨🇦", loc:"Vancouver, BC",               badge:"bulk",     bl:"Bulk",     type:"Bulk",    tags:["Packaging-Free","Bulk","Grocery"],       color:"#f9c846", lat:49.2827,  lng:-123.1207,
+    special:{ title:"Fill Your Own Container — Extra 5% Off", desc:"At Nada, bring any container from home and get an extra 5% off your purchase. We reward shoppers who come prepared to reduce waste!", discount:"EXTRA 5%", expires:"Always", terms:"Any clean container accepted. Discount applied per item in own container." }},
+];
+
+let uLat=null,uLng=null,gotLoc=false,chip='All',cFilter='All',lmap=null,uMark=null,sMark=[];
+
+const countries = ['All', ...new Set(STORES.map(s=>s.country))];
+
+function dist(a,b,c,d){
+  const R=6371,dL=(c-a)*Math.PI/180,dN=(d-b)*Math.PI/180;
+  const x=Math.sin(dL/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dN/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function fmt(k){return k<1?Math.round(k*1000)+' m':k.toFixed(1)+' km';}
+
+// Build country filter
+function buildCountryFilter(){
+  const row=document.getElementById('countryRow');
+  row.innerHTML=countries.map((c,i)=>`<div class="cflag${i===0?' active':''}" onclick="setCflag('${c}',this)">${c==='All'?'🌍 All Countries':STORES.find(s=>s.country===c)?.flag+' '+c}</div>`).join('');
+}
+
+function setCflag(c,el){
+  track('country_filter_used', { country: c });
+  document.querySelectorAll('.cflag').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');cFilter=c;doFilter();
+}
+
+// BOOT
+(function boot(){
+  function showApp(){
+    var ls=document.getElementById('ls');
+    var home=document.getElementById('homeView');
+    if(ls){ls.style.opacity='0';ls.style.pointerEvents='none';setTimeout(function(){ls.style.display='none';},500);}
+    if(home) home.classList.add('active');
+  }
+
+  buildCountryFilter();
+  doFilter();
+
+  var showTimer = setTimeout(showApp, 1000);
+
+  function tryLocation(){
+    if(!navigator.geolocation){clearTimeout(showTimer);showApp();return;}
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        clearTimeout(showTimer);
+        uLat=pos.coords.latitude; uLng=pos.coords.longitude; gotLoc=true;
+        fetch('https://nominatim.openstreetmap.org/reverse?lat='+uLat+'&lon='+uLng+'&format=json')
+          .then(function(r){return r.json();})
+          .then(function(d){
+            var s=d.address.suburb||d.address.neighbourhood||'';
+            var ci=d.address.city||d.address.town||d.address.village||'';
+            onLocated(s?(s+', '+ci):ci||'Your Location');
+          })
+          .catch(function(){onLocated(uLat.toFixed(2)+', '+uLng.toFixed(2));});
+      },
+      function(){clearTimeout(showTimer);showApp();},
+      {timeout:4000,maximumAge:300000,enableHighAccuracy:false}
+    );
+  }
+
+  function onLocated(label){
+    document.getElementById('locDot').className='loc-dot found';
+    document.getElementById('locVal').textContent='📍 '+label;
+    var yd=document.getElementById('youDot'); if(yd) yd.classList.add('show');
+    var yb=document.getElementById('youBadge'); if(yb) yb.style.display='flex';
+    var yt=document.getElementById('youBadgeTxt'); if(yt) yt.textContent=label.split(',')[0];
+    var ms=document.getElementById('mapSub'); if(ms) ms.textContent='Stores near your location';
+    var st=document.getElementById('secTitle'); if(st) st.textContent='Nearest Stores';
+    renderNearest();
+    doFilter();
+    showApp();
+    if(lmap) placeUserPin();
+    if(typeof track==='function') track('location_detected',{location:label});
+  }
+
+  setTimeout(tryLocation, 100);
+})();
+
+function autoLocate(){} // handled by boot()
+
+function done(label){} // handled by boot()
+
+function skipLoc(){
+  var ls=document.getElementById('ls');
+  if(ls){ls.style.opacity='0';ls.style.pointerEvents='none';setTimeout(function(){ls.style.display='none';},400);}
+  document.getElementById('homeView').classList.add('active');
+}
+
+function renderNearest(){
+  if(!gotLoc)return;
+  const s=[...STORES].map(x=>({...x,km:dist(uLat,uLng,x.lat,x.lng)})).sort((a,b)=>a.km-b.km)[0];
+  document.getElementById('nName').textContent=s.name;
+  document.getElementById('nDist').textContent=fmt(s.km)+' away';
+  document.getElementById('nCity').textContent=`${s.flag} ${s.loc}`;
+  document.getElementById('nearHero').classList.add('show');
+}
+
+function showHome(){
+  document.getElementById('homeView').classList.add('active');
+  document.getElementById('mapView').classList.remove('active');
+  document.getElementById('navH').classList.add('active');
+  document.getElementById('navM').classList.remove('active');
+}
+
+function showMap(){
+  track('map_opened', { source: 'navigation' });
+  document.getElementById('homeView').classList.remove('active');
+  document.getElementById('mapView').classList.add('active');
+  document.getElementById('navH').classList.remove('active');
+  document.getElementById('navM').classList.add('active');
+  initMap();
+}
+
+function initMap(){
+  if(lmap){lmap.invalidateSize();return;}
+  const c=gotLoc?[uLat,uLng]:[20,10];
+  lmap=L.map('leafletMap').setView(c,gotLoc?11:2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(lmap);
+
+  STORES.forEach(s=>{
+    const d=gotLoc?dist(uLat,uLng,s.lat,s.lng):null;
+    const dRow=d?`<div class="pop-dist">📍 ${fmt(d)} away</div>`:'';
+    const spRow=s.special?`<div class="pop-special">🔥 ${s.special.title}</div>`:'';
+    const pin=`<div class="s-pin" style="background:${s.color}"><span>♻</span></div>`;
+    const icon=L.divIcon({html:pin,className:'',iconSize:[40,40],iconAnchor:[20,40],popupAnchor:[0,-42]});
+    const pop=`<div class="pop">
+      <div class="pop-name">${s.flag} ${s.name}</div>
+      <div class="pop-loc">📍 ${s.loc}, ${s.country}</div>
+      ${dRow}${spRow}
+      <div class="pop-tags">${s.tags.map(t=>`<span class="pop-tag">${t}</span>`).join('')}</div>
+      <button class="pop-btn" onclick="getDir(${s.lat},${s.lng})">Get Directions 🧭</button>
+    </div>`;
+    const m=L.marker([s.lat,s.lng],{icon}).addTo(lmap).bindPopup(pop,{maxWidth:270,closeButton:false});
+    sMark.push({m,s});
+  });
+  if(gotLoc) placeUserPin();
+  document.getElementById('mapFoot').textContent=`${STORES.length} zero waste stores across ${countries.length-1} countries`;
+}
+
+function placeUserPin(){
+  if(!lmap||!gotLoc)return;
+  if(uMark)uMark.remove();
+  const html=`<div class="u-wrap"><div class="u-ring u-r1"></div><div class="u-ring u-r2"></div><div class="u-core"></div></div>`;
+  const icon=L.divIcon({html,className:'',iconSize:[52,52],iconAnchor:[26,26],popupAnchor:[0,-26]});
+  const lbl=document.getElementById('locVal').textContent.replace('📍 ','');
+  uMark=L.marker([uLat,uLng],{icon,zIndexOffset:1000}).addTo(lmap)
+    .bindPopup(`<div class="you-pop"><div class="you-pop-dot"></div><div><div class="you-pop-title">You are here</div><div class="you-pop-sub">${lbl}</div></div></div>`,{maxWidth:220,closeButton:false});
+}
+
+function getDir(lat,lng){
+  const f=gotLoc?`${uLat},${uLng}`:'';
+  window.open(`https://www.openstreetmap.org/directions?from=${f}&to=${lat},${lng}&engine=fossgis_osrm_car`,'_blank');
+}
+
+function jumpTo(lat,lng){
+  // find store name for tracking
+  const found = STORES.find(s => s.lat === lat && s.lng === lng);
+  if (found) track('store_viewed', { store_name: found.name, store_country: found.country, store_city: found.loc });
+  showMap();
+  setTimeout(()=>{
+    lmap.setView([lat,lng],14);
+    sMark.forEach(({m,s})=>{if(s.lat===lat&&s.lng===lng)m.openPopup();});
+  },250);
+}
+
+function setChip(f,el){
+  track('category_filter_used', { category: f });
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');chip=f;doFilter();
+}
+
+
+function showWish(){
+  document.getElementById('homeView').classList.remove('active');
+  document.getElementById('mapView').classList.remove('active');
+  document.getElementById('wishView').classList.add('active');
+  document.getElementById('navH').classList.remove('active');
+  document.getElementById('navM').classList.remove('active');
+  if(document.getElementById('navW')) document.getElementById('navW').classList.add('active');
+  updateWishLocation();
+  renderRecommendations();
+  renderNearby();
+  renderProgress();
+}
+
+function updateWishLocation(){
+  const dot=document.getElementById('wLocDot');
+  const sub=document.getElementById('wLocSub');
+  const detail=document.getElementById('wLocDetail');
+  if(gotLoc&&uLat){
+    const label=document.getElementById('locVal').textContent.replace('📍 ','');
+    dot.style.background='#5cb85c';
+    sub.textContent=label;
+    detail.innerHTML='<strong>📍 '+label+'</strong><br><br>Your location is active. Stores are sorted by distance from you. We never store or share your location — it stays on your device only.';
+  } else {
+    dot.style.background='#f4a261';
+    sub.textContent='Location not detected';
+    detail.innerHTML='Location permission was not granted. <strong>To enable:</strong> tap Retry on the home screen or allow location in your browser settings. Your location is never stored or shared — it only shows stores near you.';
+  }
+}
+
+function renderRecommendations(){
+  if(!gotLoc||!uLat){document.getElementById('wRecommendList').innerHTML='<div style="font-size:13px;color:var(--soft);padding:12px 0;">Enable location to get personalised store recommendations near you.</div>';return;}
+  const sorted=[...STORES].map(s=>({...s,km:dist(uLat,uLng,s.lat,s.lng)})).sort((a,b)=>a.km-b.km);
+  const picks=sorted.slice(0,3);
+  document.getElementById('wRecommendList').innerHTML=picks.map((s,i)=>`
+    <div onclick="jumpTo(${s.lat},${s.lng})" style="background:var(--white);border:2px solid var(--sky2);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+      <div style="width:44px;height:44px;background:${s.color};border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">♻️</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--text);">${i===0?'⭐ ':i===1?'🥈 ':'🥉 '}${s.name}</div>
+        <div style="font-size:11px;color:var(--soft);margin-top:2px;">📍 ${fmt(s.km)} away · ${s.loc}</div>
+        ${s.special?'<div style="font-size:11px;color:#8a6a00;margin-top:3px;font-weight:600;">🔥 '+s.special.title+'</div>':''}
+      </div>
+      <div style="font-size:18px;color:var(--leaf);">→</div>
+    </div>`).join('');
+}
+
+function renderNearby(){
+  if(!gotLoc||!uLat){document.getElementById('wNearbySection').style.display='none';return;}
+  const nearby=[...STORES].map(s=>({...s,km:dist(uLat,uLng,s.lat,s.lng)})).sort((a,b)=>a.km-b.km).filter(s=>s.km<50);
+  if(!nearby.length){document.getElementById('wNearbySection').style.display='none';return;}
+  document.getElementById('wNearbySection').style.display='block';
+  document.getElementById('wNearbyList').innerHTML=nearby.map(s=>`
+    <div onclick="jumpTo(${s.lat},${s.lng})" style="background:var(--white);border:2px solid var(--sky2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+      <div style="width:8px;height:8px;background:${s.color};border-radius:50%;flex-shrink:0;"></div>
+      <div style="flex:1;font-size:13px;font-weight:600;color:var(--text);">${s.name}</div>
+      <div style="font-size:12px;color:var(--leaf);font-weight:700;">${fmt(s.km)}</div>
+    </div>`).join('');
+}
+
+const _votes={};
+const _voteCounts={events:31,reviews:44,delivery:22,swap:38,tips:29,alerts:35,impact:27,newstores:19};
+
+function castVote(el,key){
+  if(_votes[key])return;
+  _votes[key]=true;
+  el.classList.add('voted');
+  _voteCounts[key]++;
+  const ce=document.getElementById('vote-'+key);
+  if(ce) ce.textContent=_voteCounts[key];
+  if(typeof track==='function') track('wishlist_vote',{feature:key});
+  showWishToast('🌿 Vote counted! Thank you for shaping Zero Waste Pin.');
+  renderProgress();
+}
+
+function renderProgress(){
+  const el=document.getElementById('voteProgress');
+  if(!el)return;
+  const sorted=Object.entries(_voteCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const max=sorted[0][1];
+  const labels={events:'Eco Events',reviews:'Store Reviews',delivery:'Eco Delivery',swap:'Community Swap',tips:'Daily Tips',alerts:'Special Alerts',impact:'Impact Tracker',newstores:'New Store Alerts'};
+  el.innerHTML=sorted.map(([k,v])=>`
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span style="font-size:11px;color:rgba(255,255,255,0.7);font-weight:600;">${labels[k]||k}</span>
+        <span style="font-size:11px;color:var(--lime);font-weight:700;">${v} votes</span>
+      </div>
+      <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;width:${Math.round(v/max*100)}%;background:var(--lime);border-radius:3px;transition:width 0.4s ease;"></div>
+      </div>
+    </div>`).join('');
+}
+
+function showWishToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function shareApp(){
+  if(navigator.share){
+    navigator.share({title:'Zero Waste Pin',text:'Find zero waste stores near you worldwide!',url:window.location.href});
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(()=>showWishToast('🔗 Link copied! Share it with a friend.'));
+  }
+}
+
+function submitIdea(){
+  const idea=document.getElementById('customIdea').value.trim();
+  const email=document.getElementById('ideaEmail').value.trim();
+  if(!idea){
+    document.getElementById('customIdea').style.border='1px solid rgba(157,219,110,0.6)';
+    return;
+  }
+  if(typeof track==='function') track('wishlist_idea_submitted',{idea:idea.substring(0,100),email:email||'anonymous'});
+  document.getElementById('customIdea').value='';
+  document.getElementById('ideaEmail').value='';
+  showWishToast('💡 Idea received! We read every single one. 🌿');
+}
+
+function doFilter(){
+  const _q = document.getElementById('searchInput') ? document.getElementById('searchInput').value : '';
+  if (_q.length > 2) track('search_used', { query: _q });
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  let list=STORES.map(s=>({...s,km:gotLoc?dist(uLat,uLng,s.lat,s.lng):null}));
+  if(cFilter!=='All')list=list.filter(s=>s.country===cFilter);
+  if(chip==='Specials')list=list.filter(s=>s.special);
+  else if(chip!=='All')list=list.filter(s=>s.type===chip||s.tags.some(t=>t.includes(chip)));
+  if(q)list=list.filter(s=>s.name.toLowerCase().includes(q)||s.loc.toLowerCase().includes(q)||s.country.toLowerCase().includes(q)||s.tags.some(t=>t.toLowerCase().includes(q)));
+  if(gotLoc)list.sort((a,b)=>a.km-b.km);
+  document.getElementById('statStores').textContent=list.length;
+  renderCards(list);
+}
+
+function renderCards(list){
+  const c=document.getElementById('storesList');
+  if(!list.length){
+    c.innerHTML=`<div style="text-align:center;padding:48px 20px;color:var(--soft)"><div style="font-size:40px;margin-bottom:12px">🌿</div><p style="font-weight:600">No stores found</p></div>`;
+    return;
+  }
+  c.innerHTML=list.map((s,i)=>{
+    const top=gotLoc&&i===0;
+    const badge=top?`<span class="sbadge nearest">⭐ Nearest</span>`:`<span class="sbadge ${s.badge}">${s.bl}</span>`;
+    const d=s.km?`<span class="scard-dist real">📍 ${fmt(s.km)}</span>`:`<span class="scard-dist">${s.flag} ${s.country}</span>`;
+    const spHtml=s.special?`
+      <div class="special-banner" onclick="event.stopPropagation();openSpecial('${encodeURIComponent(JSON.stringify(s.special))}','${s.name}')">
+        <span class="special-fire">🔥</span>
+        <div class="special-text">
+          <div class="special-title">${s.special.title}</div>
+          <div class="special-desc">${s.special.discount} · ${s.special.expires}</div>
+        </div>
+        <span class="special-tap">View →</span>
+      </div>`:'';
+    return `
+    <div class="scard${top?' closest':''}" style="animation-delay:${i*0.06}s" onclick="jumpTo(${s.lat},${s.lng})">
+      <div class="scard-band" style="background:${s.color}"></div>
+      <div class="scard-body">
+        <div class="scard-row1"><div class="scard-name">${s.flag} ${s.name}</div>${badge}</div>
+        <div class="scard-country">${s.country}</div>
+        <div class="scard-loc">📍 ${s.loc}</div>
+        ${spHtml}
+        <div class="scard-tags">${s.tags.map(t=>`<span class="stag">${t}</span>`).join('')}</div>
+        <div class="scard-footer">
+          ${d}
+          <button class="scard-btn" onclick="event.stopPropagation();jumpTo(${s.lat},${s.lng})">Map →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openSpecial(encoded, storeName){
+  const sp = JSON.parse(decodeURIComponent(encoded));
+  track('special_viewed', { store_name: storeName, special_title: sp.title, discount: sp.discount });
+  document.getElementById('spStore').textContent=storeName;
+  document.getElementById('spTitle').textContent=sp.title;
+  document.getElementById('spDesc').textContent=sp.desc;
+  document.getElementById('spMeta').innerHTML=`
+    <div class="sp-chip gold">🏷️ ${sp.discount}</div>
+    <div class="sp-chip">⏰ ${sp.expires}</div>`;
+  document.getElementById('spTerms').textContent='📋 Terms: '+sp.terms;
+  document.getElementById('spOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeSpecial(e){if(e.target===document.getElementById('spOverlay'))closeSpecialBtn();}
+function closeSpecialBtn(){document.getElementById('spOverlay').classList.remove('open');document.body.style.overflow='';}
+
+function openModal(){document.getElementById('mOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeOuter(e){if(e.target===document.getElementById('mOverlay')){document.getElementById('mOverlay').classList.remove('open');document.body.style.overflow='';}}
+function submitStore(){
+  track('store_submitted', { app: 'Zero Waste Pin' });
+  document.getElementById('mOverlay').classList.remove('open');document.body.style.overflow='';
+  const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+doFilter();
+</script>
+
+<!-- WISHLIST VIEW -->
+<div class="view" id="wishView">
+
+  <!-- HEADER -->
+  <div style="background:linear-gradient(160deg,#b8ead0 0%,#d4f5e2 50%,#c8f0e0 100%);padding:28px 20px 20px;position:relative;overflow:hidden;flex-shrink:0;">
+    <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:rgba(157,219,110,0.2);border-radius:50%;filter:blur(20px);"></div>
+    <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;">
+      <button onclick="showHome()" style="background:rgba(255,255,255,0.8);border:none;color:var(--leaf2);border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 2px 8px rgba(45,122,79,0.1);">← Back</button>
+      <div>
+        <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:900;color:var(--leaf2);letter-spacing:-0.5px;">💡 Wishlist</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:500;">Help us build what you need next</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="overflow-y:auto;flex:1;padding-bottom:20px;">
+
+    <!-- LOCATION STATUS CARD -->
+    <div style="margin:16px 20px 0;background:var(--white);border:2px solid var(--sky2);border-radius:22px;overflow:hidden;box-shadow:0 4px 16px rgba(45,122,79,0.07);">
+      <div style="background:linear-gradient(135deg,#2d7a4f,#4db89c);padding:16px 18px;display:flex;align-items:center;gap:12px;">
+        <div style="width:42px;height:42px;background:rgba(255,255,255,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📍</div>
+        <div style="flex:1;">
+          <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:1px;">Your Location</div>
+          <div style="font-size:14px;font-weight:700;color:var(--white);margin-top:2px;" id="wLocSub">Detecting…</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:#ccc;transition:background 0.3s;" id="wLocDot"></div>
+        </div>
+      </div>
+      <div style="padding:14px 18px;font-size:13px;color:var(--text2);line-height:1.6;background:var(--sky);" id="wLocDetail">
+        We use your location to show you the nearest zero waste stores. Your location is <strong>never stored or shared</strong>.
+      </div>
+    </div>
+
+    <!-- NEAREST STORES (location-aware) -->
+    <div id="wNearbySection" style="display:none;margin:16px 20px 0;">
+      <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:900;color:var(--text);margin-bottom:12px;">📌 Stores Near You</div>
+      <div id="wNearbyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- TOP RECOMMENDATIONS -->
+    <div style="margin:16px 20px 0;">
+      <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:900;color:var(--text);margin-bottom:4px;">🌟 Recommended For You</div>
+      <div style="font-size:12px;color:var(--soft);margin-bottom:12px;">Based on your location and what others love</div>
+      <div id="wRecommendList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- VOTE SECTION -->
+    <div style="margin:20px 20px 0;background:linear-gradient(135deg,#2d7a4f 0%,#4db89c 100%);border-radius:26px;padding:22px;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(45,122,79,0.2);">
+      <div style="position:absolute;right:-15px;top:-15px;font-size:90px;opacity:0.07;transform:rotate(10deg);">🌿</div>
+      <div style="position:absolute;left:-20px;bottom:-20px;width:120px;height:120px;background:rgba(255,255,255,0.05);border-radius:50%;"></div>
+
+      <div style="font-size:10px;font-weight:700;color:rgba(157,219,110,0.9);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">🗳️ You Decide What We Build</div>
+      <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:900;color:var(--white);margin-bottom:6px;letter-spacing:-0.5px;">What do you want next?</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:20px;line-height:1.5;">Tap to vote — the most voted features get built first!</div>
+
+      <!-- VOTE ITEMS -->
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+
+        <div class="vote-item" onclick="castVote(this,'events')" data-key="events">
+          <div class="vote-ico">🎉</div>
+          <div class="vote-txt">
+            <div class="vote-title">Eco Events & Markets</div>
+            <div class="vote-sub">Zero waste markets, clothing swaps & pop-up stores near you</div>
+          </div>
+          <div class="vote-count" id="vote-events">31</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'reviews')" data-key="reviews">
+          <div class="vote-ico">⭐</div>
+          <div class="vote-txt">
+            <div class="vote-title">Store Reviews & Ratings</div>
+            <div class="vote-sub">Rate and review zero waste stores you've visited</div>
+          </div>
+          <div class="vote-count" id="vote-reviews">44</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'delivery')" data-key="delivery">
+          <div class="vote-ico">🚲</div>
+          <div class="vote-txt">
+            <div class="vote-title">Eco Delivery & Click & Collect</div>
+            <div class="vote-sub">Order zero waste products for delivery to your door</div>
+          </div>
+          <div class="vote-count" id="vote-delivery">22</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'swap')" data-key="swap">
+          <div class="vote-ico">♻️</div>
+          <div class="vote-txt">
+            <div class="vote-title">Community Swap & Share</div>
+            <div class="vote-sub">Exchange reusable items and reduce waste with locals</div>
+          </div>
+          <div class="vote-count" id="vote-swap">38</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'tips')" data-key="tips">
+          <div class="vote-ico">💚</div>
+          <div class="vote-txt">
+            <div class="vote-title">Daily Zero Waste Tips</div>
+            <div class="vote-sub">Simple eco swaps and inspiration delivered daily</div>
+          </div>
+          <div class="vote-count" id="vote-tips">29</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'alerts')" data-key="alerts">
+          <div class="vote-ico">🔔</div>
+          <div class="vote-txt">
+            <div class="vote-title">Special Alerts Near Me</div>
+            <div class="vote-sub">Get notified when stores near you post new deals</div>
+          </div>
+          <div class="vote-count" id="vote-alerts">35</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'impact')" data-key="impact">
+          <div class="vote-ico">🌍</div>
+          <div class="vote-txt">
+            <div class="vote-title">My Impact Tracker</div>
+            <div class="vote-sub">See how much plastic & waste you've saved shopping zero waste</div>
+          </div>
+          <div class="vote-count" id="vote-impact">27</div>
+        </div>
+
+        <div class="vote-item" onclick="castVote(this,'newstores')" data-key="newstores">
+          <div class="vote-ico">🏪</div>
+          <div class="vote-txt">
+            <div class="vote-title">New Store Alerts</div>
+            <div class="vote-sub">Be first to know when a new zero waste store opens near you</div>
+          </div>
+          <div class="vote-count" id="vote-newstores">19</div>
+        </div>
+
+      </div>
+
+      <!-- PROGRESS DISPLAY -->
+      <div style="background:rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);margin-bottom:10px;">🏆 Top voted features so far:</div>
+        <div id="voteProgress"></div>
+      </div>
+
+      <!-- CUSTOM IDEA BOX -->
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(157,219,110,0.25);border-radius:16px;padding:16px;">
+        <div style="font-size:12px;font-weight:700;color:rgba(157,219,110,0.9);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.8px;">💬 Your own idea?</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:10px;">We read and consider every single suggestion.</div>
+        <textarea id="customIdea" placeholder="e.g. I'd love to see a section for refill stations by product type…" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:rgba(255,255,255,0.9);resize:none;height:90px;line-height:1.5;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input type="email" id="ideaEmail" placeholder="Email (optional — we'll update you)" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:11px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--white);outline:none;">
+          <button onclick="submitIdea()" style="background:var(--lime);color:var(--leaf2);border:none;border-radius:12px;padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;flex-shrink:0;">Send 🌿</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE SECTION -->
+    <div style="margin:16px 20px 0;background:var(--white);border:2px solid var(--sky2);border-radius:22px;padding:18px;box-shadow:0 4px 16px rgba(45,122,79,0.06);">
+      <div style="font-family:'Fraunces',serif;font-size:16px;font-weight:900;color:var(--text);margin-bottom:8px;">📣 Spread the Word</div>
+      <div style="font-size:13px;color:var(--soft);margin-bottom:14px;line-height:1.5;">Know someone who cares about zero waste? Share the app — the bigger our community, the more stores we can add.</div>
+      <button onclick="shareApp()" style="background:var(--leaf);color:var(--white);border:none;border-radius:14px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;">Share Zero Waste Pin 🌿</button>
+    </div>
+
+    <div style="height:120px;"></div>
+  </div>
+</div>
+
+</body>
+</html>
